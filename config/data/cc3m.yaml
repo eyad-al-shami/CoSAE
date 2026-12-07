@@ -1,0 +1,13 @@
+name: cc3m
+root_path: datasets/cc3m
+split: all
+batch_size: 1024
+num_workers: 8
+partial_batches: true
+shards:
+  train: ${data.root_path}/cc3m-train-{0000..0519}.tar
+  train_val: ${data.root_path}/cc3m-train-{0520..0575}.tar
+  val: ${data.root_path}/cc3m-validation-{0000..0015}.tar
+preprocessing:
+  geometry: resize_shortest_edge_center_crop
+  image_size: 224

@@ -1,0 +1,26 @@
+dataset:
+  name: imagenet
+  split: val
+  images_root: datasets/imagenet/val
+output_root: artifacts/evaluation
+clip_activations_dir: null
+sae_run_dir: null
+feature_dtype: float16
+clip_batch_size: 1024
+sae_batch_size: 64
+dino_batch_size: 32
+num_workers: 8
+raw_chunk_batches: 60
+c2:
+  reference_model: dinov2
+  concept_scope: all
+  quantile_per_concept: 0.95
+  base_image_count: 10
+  extraction_min_image_count: 2
+  scoring_min_image_count: 5
+  top_images_per_concept: 4
+  semantic_model_repository: facebookresearch/dinov2
+  semantic_model: dinov2_vits14
+  upsampler_repository: wimmerth/anyup
+  upsampler: anyup
+  random_seed: 41

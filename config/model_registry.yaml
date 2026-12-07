@@ -1,0 +1,119 @@
+version: 1
+students:
+  clip_b16_224:
+    model_id: openai/clip-vit-base-patch16
+    revision: 57c216476eefef5ab752ec549e440a49ae4ae5f3
+    adapter: clip_post_projection
+    input_size: 224
+    patch_size: 16
+    feature_dim: 512
+    token_order: row_major
+    normalization: image_processor
+    allowed_teachers:
+    - dinov3_b16
+  clip_l14_224:
+    model_id: openai/clip-vit-large-patch14
+    revision: 32bd64288804d66eefd0ccbe215aa642df71cc41
+    adapter: clip_post_projection
+    input_size: 224
+    patch_size: 14
+    feature_dim: 768
+    token_order: row_major
+    normalization: image_processor
+    allowed_teachers:
+    - dinov2_base
+    - dinov2_large
+    - tipsv2_b14
+    - tipsv2_l14
+  clip_l14_336:
+    model_id: openai/clip-vit-large-patch14-336
+    revision: ce19dc912ca5cd21c8a653c79e251e808ccabcd1
+    adapter: clip_post_projection
+    input_size: 336
+    patch_size: 14
+    feature_dim: 768
+    token_order: row_major
+    normalization: image_processor
+    allowed_teachers:
+    - dinov2_base
+    - dinov2_large
+    - tipsv2_b14
+    - tipsv2_l14
+teachers:
+  dinov3_b16:
+    model_id: facebook/dinov3-vitb16-pretrain-lvd1689m
+    revision: 5931719e67bbdb9737e363e781fb0c67687896bc
+    family: dinov3
+    adapter: dino_qkv
+    patch_size: 16
+    supported_input_sizes:
+    - 224
+    token_order: row_major
+    normalization: image_processor
+    supported_signals:
+    - raw_last_q_cosine
+    - raw_last_k_cosine
+    - raw_last_v_cosine
+    trust_remote_code: false
+  dinov2_base:
+    model_id: facebook/dinov2-base
+    revision: f9e44c814b77203eaa57a6bdbbd535f21ede1415
+    family: dinov2
+    adapter: dino_qkv
+    patch_size: 14
+    supported_input_sizes:
+    - 224
+    - 336
+    token_order: row_major
+    normalization: image_processor
+    supported_signals:
+    - raw_last_q_cosine
+    - raw_last_k_cosine
+    - raw_last_v_cosine
+    trust_remote_code: false
+  dinov2_large:
+    model_id: facebook/dinov2-large
+    revision: 47b73eefe95e8d44ec3623f8890bd894b6ea2d6c
+    family: dinov2
+    adapter: dino_qkv
+    patch_size: 14
+    supported_input_sizes:
+    - 224
+    - 336
+    token_order: row_major
+    normalization: image_processor
+    supported_signals:
+    - raw_last_q_cosine
+    - raw_last_k_cosine
+    - raw_last_v_cosine
+    trust_remote_code: false
+  tipsv2_b14:
+    model_id: google/tipsv2-b14
+    revision: ed1e4dc6b74bf3935ae099e9d5eb30fa96528454
+    family: tipsv2
+    adapter: tipsv2
+    patch_size: 14
+    supported_input_sizes:
+    - 224
+    - 336
+    token_order: row_major
+    normalization: none
+    supported_signals:
+    - raw_last_v_cosine
+    - maskclip_value_path_cosine
+    trust_remote_code: true
+  tipsv2_l14:
+    model_id: google/tipsv2-l14
+    revision: 52847a71eb02a3082c370fbcd98cd799687bd4d0
+    family: tipsv2
+    adapter: tipsv2
+    patch_size: 14
+    supported_input_sizes:
+    - 224
+    - 336
+    token_order: row_major
+    normalization: none
+    supported_signals:
+    - raw_last_v_cosine
+    - maskclip_value_path_cosine
+    trust_remote_code: true

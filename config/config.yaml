@@ -1,0 +1,51 @@
+defaults:
+- data: cc3m
+- sae: msae
+- _self_
+image_encoder:
+  model_name: openai/clip-vit-base-patch16
+teacher_model:
+  model_name: facebook/dinov3-vitb16-pretrain-lvd1689m
+activation_extraction:
+  cache_dir: null
+  affinity_source: v
+  affinity_threshold: null
+  save_affinity: true
+  saving_dump_root: artifacts
+logging:
+  log_level: INFO
+  log_steps: 50
+seed: 42
+device: cuda
+sae_training:
+  batch_size: 1024
+  num_workers: 8
+  num_epochs: 3
+  wandb_project_name: spatial_sae
+  lr: 1e-4
+  warmup_steps: 50
+  threshold_beta: 0.999
+  threshold_start_step: 1000
+  save_steps: none
+  decay_start: none
+  dead_feature_threshold: 50000000
+  lambda_spatial: 10.0
+  spatial_supervision_fraction: 1.0
+  spatial_tau: 0.1
+  spatial_supervision_source: dino_affinity
+  spatial_representation: post_topk_ste
+  spatial_similarity: cosine
+  affinity_masking_method: global
+  affinity_gamma: 0.2
+  bce_margin: 0.7
+  bce_negative_margin: 0.1
+  spatial_target: bce
+  spatial_weighting: weighted_prefixes
+  spatial_include_last_group: false
+  spatial_weight_decay: 0.5
+wandb:
+  entity: null
+  project: Spatial SAE
+  use_wandb: false
+  tags:
+  - post_projection

@@ -1,0 +1,26 @@
+# Canonical CLIP-B/16 paper training recipe. Fractions are disjoint groups.
+defaults:
+  - config
+  - _self_
+
+sae:
+  hyperparameters:
+    expansion_factor: 8
+    k: 20
+    fractions: [0.0625, 0.125, 0.25, 0.5625]
+    spatial_last_group_idx: 0
+
+sae_training:
+  lambda_spatial: 10.0
+  spatial_target: bce
+  bce_margin: 0.7
+  bce_negative_margin: 0.1
+  affinity_gamma: 0.2
+  spatial_representation: post_topk_ste
+  spatial_similarity: cosine
+  spatial_weighting: weighted_prefixes
+  spatial_weight_decay: 0.5
+  spatial_include_last_group: false
+
+wandb:
+  use_wandb: false

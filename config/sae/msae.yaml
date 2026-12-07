@@ -1,0 +1,11 @@
+sae_type: msae
+use_spatial_loss: true
+hyperparameters:
+  expansion_factor: 8
+  k: 20
+  spatial_last_group_idx: 0
+  fractions:
+  - 0.0625
+  - 0.125
+  - 0.25
+  - 0.5625

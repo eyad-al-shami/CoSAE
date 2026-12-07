@@ -1,0 +1,32 @@
+defaults:
+  - paper
+  - _self_
+
+model_registry_path: config/model_registry.yaml
+model_cache_dir: null
+
+image_encoder:
+  model_name: openai/clip-vit-large-patch14
+  registry_key: clip_l14_224
+teacher_model:
+  model_name: google/tipsv2-b14
+  registry_key: tipsv2_b14
+
+activation_extraction:
+  cache_format: registered
+  mode: both
+  artifact_root: artifacts/clip_l14_tipsv2
+  affinity_signal: maskclip_value_path_cosine
+  affinity_threshold: null
+  feature_cache_dir: null
+  affinity_cache_dir: null
+  bundle_cache_dir: null
+  alignment_reference_dir: null
+  shards_per_checkpoint: 2
+  forward_batch_size: 32
+
+data:
+  batch_size: 32
+  num_workers: 1
+  preprocessing:
+    image_size: 224

@@ -1,0 +1,8 @@
+dataset:
+  name: imagenet
+  split: train
+  images_root: datasets/imagenet/train
+output_root: artifacts/evaluation
+feature_dtype: float16
+clip_batch_size: 1024
+num_workers: 8

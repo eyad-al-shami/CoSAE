@@ -1,0 +1,46 @@
+defaults:
+- cc3m_clip_l14_tipsv2
+- _self_
+activation_extraction:
+  feature_cache_dir: null
+  affinity_cache_dir: null
+sae:
+  use_spatial_loss: true
+  hyperparameters:
+    expansion_factor: 8
+    k: 20
+    fractions:
+    - 0.0625
+    - 0.125
+    - 0.25
+    - 0.5625
+    spatial_last_group_idx: 0
+sae_training:
+  batch_size: 1024
+  num_workers: 8
+  num_epochs: 3
+  lr: 1e-4
+  warmup_steps: 50
+  threshold_beta: 0.999
+  threshold_start_step: 1000
+  lambda_spatial: 10.0
+  spatial_supervision_fraction: 1.0
+  spatial_supervision_source: dino_affinity
+  spatial_target: bce
+  spatial_representation: post_topk_ste
+  spatial_similarity: cosine
+  spatial_tau: 0.1
+  affinity_masking_method: global
+  affinity_gamma: 0.2
+  bce_margin: 0.7
+  bce_negative_margin: 0.1
+  spatial_weighting: weighted_prefixes
+  spatial_include_last_group: false
+  spatial_weight_decay: 0.5
+wandb:
+  use_wandb: false
+  tags:
+  - clip_l14_224
+  - tipsv2_b14
+  - fraction_1
+  - paper_settings

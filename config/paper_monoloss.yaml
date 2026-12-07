@@ -1,0 +1,12 @@
+defaults:
+  - paper
+  - _self_
+
+sae:
+  use_spatial_loss: false
+
+patch_monoloss:
+  mode: wprefix
+  lambda_mono: 10.0
+  mono_weight_decay: 0.5
+  dino_cache_root: null
