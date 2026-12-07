@@ -1,5 +1,7 @@
 from .activations import (
     ActivationsAndAffinity,
+    ActivationsAndLabels,
+    SpatialSupervisionSampling,
     collate_fn,
 )
 from .cc3m import CC3MImg, CustomDataCollatorImg
@@ -19,9 +21,11 @@ def __getattr__(name: str) -> object:
 
 __all__ = [
     "ActivationsAndAffinity",
+    "ActivationsAndLabels",
     "CC3MImg",
     "CocoStuff10kDataset",
     "CocoStuff164kDataset",
     "CustomDataCollatorImg",
+    "SpatialSupervisionSampling",
     "collate_fn",
 ]

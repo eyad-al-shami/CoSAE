@@ -9,15 +9,18 @@ from omegaconf import DictConfig
 from spatial_sae.training.experiment import (
     run_scratch_training,
     run_scratch_training_with_status,
+    validate_scratch_threshold_schedule,
 )
 
 
 __all__ = [
     "run_training",
     "run_training_with_status",
+    "validate_scratch_threshold_schedule",
 ]
 
 
+# Preserve the established Python API used by tests and small local scripts.
 run_training = run_scratch_training
 run_training_with_status = run_scratch_training_with_status
 

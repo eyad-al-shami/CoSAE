@@ -17,22 +17,16 @@ Data, model weights, manuscript projects and generated results are not bundled.
 
 ## Installation
 
-Use Python 3.12. For the verified dependency set, run this from the checkout
-root with `uv`, then activate the environment before running the commands below:
-
-```bash
-uv sync --locked --python 3.12
-source .venv/bin/activate
-```
-
-The lockfile was checked in a fresh Linux environment with PyTorch 2.9.1,
-torchvision 0.24.1 and Transformers 4.57.6. For a different PyTorch build,
-install PyTorch 2.9 and torchvision 0.24 for your machine, then install the
-project with pip. This alternative does not use `uv.lock`:
+Use Python 3.12 and install PyTorch 2.9 with torchvision 0.24 for your machine,
+then run this from the checkout root:
 
 ```bash
 python -m pip install -e .
 ```
+
+This experimental branch does not have a dependency lockfile. The verified
+core dependency set is on `main`. See [Development](DEVELOPMENT.md) for
+experimental commands and optional segmentation dependencies.
 
 The experiments use `dictionary-learning==0.1.0`. C2 loads DINOv2 and AnyUp
 through Torch Hub. DINOv3 requires access to its Hugging Face checkpoint.

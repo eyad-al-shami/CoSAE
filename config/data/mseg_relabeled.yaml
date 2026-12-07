@@ -1,0 +1,28 @@
+name: mseg_relabeled
+root_path: datasets/mseg
+split: all
+batch_size: 256
+num_workers: 8
+taxonomy_datasets:
+- ade20k-150-relabeled
+- bdd-relabeled
+- coco-panoptic-133-relabeled
+- idd-39-relabeled
+- mapillary-public65-relabeled
+- sunrgbd-37-relabeled
+datasets:
+- name: ade20k-150-relabeled
+  relative_root: mseg_dataset/ADE20K/ADEChallengeData2016
+- name: coco-panoptic-133-relabeled
+  relative_root: mseg_dataset/COCOPanoptic
+- name: sunrgbd-37-relabeled
+  relative_root: mseg_dataset/SUNRGBD
+preprocessing:
+  geometry: resize_shortest_edge_center_crop
+  image_size: 224
+  image_interpolation: bicubic
+  mask_interpolation: nearest
+  patch_size: 16
+  patch_occupancy_threshold: 0.5
+  mseg_ignore_index: 255
+  patch_ignore_index: -1

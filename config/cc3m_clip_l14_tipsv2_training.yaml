@@ -24,6 +24,8 @@ sae_training:
   threshold_beta: 0.999
   threshold_start_step: 1000
   lambda_spatial: 10.0
+  spatial_weight_schedule:
+    type: constant
   spatial_supervision_fraction: 1.0
   spatial_supervision_source: dino_affinity
   spatial_target: bce

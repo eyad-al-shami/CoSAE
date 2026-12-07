@@ -1,0 +1,8 @@
+name: coco_stuff164k
+dataset_type: COCOStuffDataset
+data_root: datasets/coco_stuff164k
+image_path: images/val2017
+mask_path: annotations/val2017
+annotation_file: null
+resize_scale: [2048, 512]
+reduce_zero_label: false
