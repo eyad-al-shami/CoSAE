@@ -4,10 +4,11 @@ set -euo pipefail
 usage() {
     printf '%s\n' \
         'Usage: bash scripts/download_datasets.sh DATASET NEW_DIRECTORY' \
-        'Downloads: voc2012, coco-stuff, coco-train-images, partimagenet' \
+        'Downloads and prepares: voc2012, coco-stuff (validation), partimagenet' \
+        'Archive only: coco-train-images' \
         'Manual access: cc3m, imagenet, cityscapes' \
-        'Requires curl. The parent directory must exist; NEW_DIRECTORY must not.' \
-        'Archives are not extracted or converted. See README.md for data layouts.'
+        'Requires curl and the installed CoSAE Python environment.' \
+        'The parent directory must exist; NEW_DIRECTORY must not.'
 }
 
 if [[ ${1:-} == --help ]]; then
@@ -33,11 +34,14 @@ case "$1" in
         urls=('http://images.cocodataset.org/zips/train2017.zip')
         ;;
     partimagenet)
-        urls=('https://huggingface.co/datasets/turkeyju/PartImageNet/resolve/main/PartImageNet_Seg.zip')
+        urls=(
+            'https://image-net.org/data/ILSVRC/2012/ILSVRC2012_devkit_t12.tar.gz'
+            'https://huggingface.co/datasets/turkeyju/PartImageNet/resolve/main/PartImageNet_Seg.zip'
+        )
         ;;
     cc3m)
-        printf '%s\n' 'Obtain caption/URL lists from https://github.com/google-research-datasets/conceptual-captions'
-        printf '%s\n' 'Acquire images from those original URLs and package local WebDataset shards.'
+        printf '%s\n' 'Obtain CC3M from https://huggingface.co/datasets/google-research-datasets/conceptual_captions'
+        printf '%s\n' 'This provides captions and image URLs. Download and prepare the images yourself.'
         exit 2
         ;;
     imagenet)
@@ -56,14 +60,28 @@ case "$1" in
 esac
 
 command -v curl >/dev/null
+script_directory=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+if [[ $1 != coco-train-images ]]; then
+    python "$script_directory/prepare_datasets.py" --help >/dev/null
+fi
 destination=$2
 mkdir -- "$destination"
+download_directory="$destination/downloads"
+if [[ $1 == coco-train-images ]]; then
+    download_directory=$destination
+else
+    mkdir -- "$download_directory"
+fi
 for url in "${urls[@]}"; do
     filename=${url##*/}
     printf 'Official download: %s\n' "$url"
     curl --fail --location --show-error --connect-timeout 30 \
         --proto '=http,https' --proto-redir '=http,https' \
-        --output "$destination/$filename.part" "$url"
-    mv -- "$destination/$filename.part" "$destination/$filename"
+        --output "$download_directory/$filename.part" "$url"
+    mv -- "$download_directory/$filename.part" "$download_directory/$filename"
 done
-printf 'Archives saved in %s. Prepare the annotation formats described in README.md.\n' "$destination"
+if [[ $1 == coco-train-images ]]; then
+    printf 'Training-image archive saved in %s.\n' "$destination"
+else
+    python "$script_directory/prepare_datasets.py" "$1" "$destination"
+fi
