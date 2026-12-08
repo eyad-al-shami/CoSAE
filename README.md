@@ -13,6 +13,19 @@ uv sync --locked --python 3.12
 source .venv/bin/activate
 ```
 
+## Pretrained Checkpoints
+
+[CoSAE, Vanilla MSAE and MonoLoss checkpoints](https://huggingface.co/eyadshami/CoSAE)
+are available for CLIP ViT-B/16:
+
+```bash
+hf download eyadshami/CoSAE --local-dir /path/to/checkpoints
+```
+
+Use `/path/to/checkpoints/cosae`, `/path/to/checkpoints/vanilla` or
+`/path/to/checkpoints/monoloss` as the SAE run directory in the evaluation
+commands below. The model page includes an image-to-concept example.
+
 ## Datasets
 
 Download and prepare the evaluation datasets:
@@ -254,6 +267,10 @@ python -m scripts.evaluation.classification.train_linear_probe \
 
 Training uses Adam for 50 epochs, with learning rate 0.0001 and batch size
 4096. Results report final-epoch validation accuracy.
+
+## Planned
+
+- Release code and checkpoints for targeted model steering.
 
 ## License
 
