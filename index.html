@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CoSAE</title>
+<meta name="description" content="CoSAE trains sparse autoencoders so that related image patches activate the same concepts.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="hero wrap">
+  <div class="hero-text">
+    <div class="logos">
+      <img src="assets/logos/mpi-inf.svg" alt="Max Planck Institute for Informatics">
+      <img src="assets/logos/uds.svg" alt="Saarland University">
+    </div>
+    <h1>CoSAE</h1>
+    <p class="subtitle">Teaching Sparse Autoencoders a Trick for Semantic Consistency</p>
+    <p class="lead">A sparse autoencoder (SAE) splits the features of a vision model into concepts. Two patches of the same object often end up with different concepts. CoSAE trains them to agree. Its concepts also give more selective control when <a href="#steering">steering a vision-language model</a>.</p>
+    <p class="authors">
+      <span>Eyad Alshami<sup>1,2</sup></span>
+      <span>Ada Görgün<sup>1</sup></span>
+      <span>Robin Hesse<sup>1</sup></span>
+      <span>Jonas Fischer<sup>1</sup></span>
+      <span>Wolfgang Stammer<sup>1</sup></span>
+      <span>Bernt Schiele<sup>1,2</sup></span>
+    </p>
+    <p class="affiliations">
+      <sup>1</sup> Max Planck Institute for Informatics, Saarland Informatics Campus, Germany<br>
+      <sup>2</sup> RTG Neuroexplicit Models of Language, Vision, and Action, Saarbrücken, Germany
+    </p>
+    <p class="links">
+      <!-- PLACEHOLDER: turn this span into a link once the arXiv page exists. -->
+      <span class="button soon">arXiv (soon)</span>
+      <a class="button" href="https://github.com/eyad-al-shami/CoSAE">Code</a>
+      <a class="button" href="#cite">BibTeX</a>
+    </p>
+  </div>
+
+  <div class="hero-figure">
+    <div class="switch" id="hero-classes" role="group" aria-label="Choose images"></div>
+    <div class="tiles" id="hero-photos"></div>
+    <div class="row-head">
+      <div class="switch" id="hero-baselines" role="group" aria-label="Choose the baseline model"></div>
+    </div>
+    <div class="tiles" id="hero-baseline"></div>
+    <div class="row-head"><strong>CoSAE</strong></div>
+    <div class="tiles" id="hero-cosae"></div>
+    <p class="caption">Each square is one image patch. Its color comes from the first three PCA components of its sparse code, so patches with similar codes get similar colors. Each model has one PCA for all three images. Point at a patch to find it in every row.</p>
+  </div>
+</header>
+
+<main>
+
+<section class="explorer" aria-labelledby="explorer-title">
+  <div class="wrap">
+    <h2 id="explorer-title">How much of an object does one concept cover?</h2>
+    <p class="intro">Pick a scene, then an object. Each model shows its single concept that fits the object best, and everything outside that concept is dark. IoU is the overlap with the ground truth, from 0 to 100.</p>
+    <div class="thumbs" id="scene-thumbs" role="group" aria-label="Choose a scene"></div>
+    <div class="chips" id="scene-labels" role="group" aria-label="Choose an object"></div>
+    <div class="panels" id="scene-panels"></div>
+    <p class="note" id="scene-note"></p>
+  </div>
+</section>
+
+<section class="spotlight" id="steering" aria-labelledby="steering-title">
+  <div class="wrap">
+    <h2 id="steering-title">Steering a model by switching off concepts</h2>
+    <p class="intro">Steering means changing what a model says by editing its concepts. We switch off the concepts behind one object inside LLaVA-1.5-7B and ask for a new caption. Good steering removes that object and leaves the rest alone. CoSAE does both better than Vanilla MSAE, the same SAE without our loss, and it needs fewer concepts.</p>
+    <div class="stats" id="steering-stats"></div>
+    <p class="note">Averages over 80 object classes, in four runs with different images. Here we switch off the concepts that carry 80 % of the evidence for the object. The examples below use the same setting.</p>
+
+    <h3 class="part">Remove one object, keep the rest</h3>
+    <div class="switch" id="steering-tabs" role="group" aria-label="Choose an example"></div>
+    <div class="steering" id="steering-example"></div>
+    <p class="note">Four selected examples. <mark class="target">Red</mark> marks the object to remove and <mark class="context">green</mark> marks the objects to keep. An LLM judge decides from the caption which objects are still there.</p>
+
+    <div class="tradeoff">
+      <div>
+        <h3 class="part">Better steering with fewer concepts</h3>
+        <p>Each point switches off the concepts that carry a fixed share of the evidence for the object. Higher means the object disappears more often. Further right means more of the other objects stay.</p>
+        <p>At every share from 10 to 100 %, CoSAE removes the object more often, keeps more of the rest, and switches off fewer concepts.</p>
+      </div>
+      <div class="plot" id="chart-tradeoff"></div>
+    </div>
+    <details>
+      <summary>All points as a table</summary>
+      <div class="scroll"><table id="tradeoff-table"></table></div>
+    </details>
+  </div>
+</section>
+
+<section class="wrap" aria-labelledby="method-title">
+  <h2 id="method-title">How it works</h2>
+  <p class="visually-hidden" id="method-caption">Method figure. The SAE encodes backbone features into nested sparse codes and reconstructs them. A frozen teacher marks related patches, and the semantic loss acts on the first three prefixes of the code.</p>
+  <div class="scroll" id="method-figure"></div>
+  <div class="three" id="method-texts">
+    <div>
+      <h3>A frozen teacher marks related patches</h3>
+      <p>DINOv3 compares all patches inside an image. Pairs with high similarity count as related. No labels are needed.</p>
+    </div>
+    <div>
+      <h3>Related patches get similar codes</h3>
+      <p>A contrastive loss with two margins raises the similarity of related patches and lowers it for unrelated ones.</p>
+    </div>
+    <div>
+      <h3>The last group of concepts stays free</h3>
+      <p>The dictionary has four groups. The loss acts on the prefixes made of the first three, so the last group can keep details of single patches.</p>
+    </div>
+  </div>
+</section>
+
+<section class="wrap" aria-labelledby="results-title">
+  <h2 id="results-title">What changes</h2>
+  <p class="intro">We compare CoSAE with the same SAE without our loss (Vanilla MSAE) and with MonoLoss MSAE, where a loss rewards concepts with one clear meaning. Numbers are means over four training seeds.</p>
+  <ul class="legend" id="legend"></ul>
+  <div class="charts">
+    <figure>
+      <figcaption>
+        <h3>Codes agree inside a region and differ outside</h3>
+        <p>Cosine similarity of patch codes, × 100. The right end is for patches with the same label. The left end compares that label with the rest of the image. Longer bars are better.</p>
+      </figcaption>
+      <div id="chart-consistency"></div>
+    </figure>
+    <figure>
+      <figcaption>
+        <h3>Single concepts fit regions better</h3>
+        <p>Locality, × 100. It measures how well the best single concept matches a labeled region. Higher is better.</p>
+      </figcaption>
+      <div id="chart-locality"></div>
+    </figure>
+    <figure>
+      <figcaption>
+        <h3>A concept means the same thing in different images</h3>
+        <p>Concept consistency, C². We take the images where a concept is most active and ask a separate vision model how similar the active regions are. Higher is better.</p>
+      </figcaption>
+      <div id="chart-c2"></div>
+    </figure>
+    <figure>
+      <div class="switch" id="concept-names" role="group" aria-label="Choose a concept"></div>
+      <img class="concept" id="concept-image" width="908" height="452">
+      <p class="caption">Pick a CoSAE concept to see the ImageNet images where it is most active. Red marks where it is strongest. We selected these concepts and gave them their names.</p>
+    </figure>
+    <figure class="stability">
+      <figcaption>
+        <h3>A new training run finds similar concepts</h3>
+        <p>Concepts are easier to trust when they do not depend on the random seed. We train each model with four seeds, pair up the concepts of every two runs, and compare them. This is decoder stability. A score of 1 means both runs learned the same concepts.</p>
+        <p>CoSAE scores highest. The gain is modest, and nothing in our loss compares different runs.</p>
+      </figcaption>
+      <div id="chart-stability"></div>
+    </figure>
+  </div>
+  <details>
+    <summary>Numbers as a table</summary>
+    <div class="scroll"><table id="results-table"></table></div>
+  </details>
+</section>
+
+<section class="wrap" id="cite" aria-labelledby="cite-title">
+  <h2 id="cite-title">Cite</h2>
+  <div class="bibtex">
+    <button type="button" class="button" id="copy-bibtex">Copy</button>
+<!-- PLACEHOLDER: replace the note line with the arXiv number once it exists. -->
+<pre id="bibtex">@misc{alshami2026cosae,
+  title  = {{CoSAE}: Teaching Sparse Autoencoders a Trick for Semantic Consistency},
+  author = {Alshami, Eyad and G{\"o}rg{\"u}n, Ada and Hesse, Robin and
+            Fischer, Jonas and Stammer, Wolfgang and Schiele, Bernt},
+  year   = {2026},
+  note   = {arXiv number to be added}
+}</pre>
+  </div>
+</section>
+
+</main>
+
+<footer class="wrap">
+  <p>Funded in part by the DFG (German Research Foundation, RTG 2853/1).</p>
+</footer>
+
+<script src="assets/data.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
