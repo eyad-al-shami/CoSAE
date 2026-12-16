@@ -68,19 +68,12 @@
   <div class="wrap">
     <h2 id="steering-title">Steering a model by switching off concepts</h2>
     <p class="intro">Steering means changing what a model says by editing its concepts. We switch off the concepts behind one object inside LLaVA-1.5-7B and ask for a new caption. Good steering removes that object and leaves the rest alone. CoSAE does both better than Vanilla MSAE, the same SAE without our loss, and it needs fewer concepts.</p>
-    <div class="stats" id="steering-stats"></div>
-    <p class="note">Averages over 80 object classes, in four runs with different images. Here we switch off the concepts that carry 80 % of the evidence for the object. The examples below use the same setting.</p>
-
-    <h3 class="part">Remove one object, keep the rest</h3>
-    <div class="switch" id="steering-tabs" role="group" aria-label="Choose an example"></div>
-    <div class="steering" id="steering-example"></div>
-    <p class="note">Four selected examples. <mark class="target">Red</mark> marks the object to remove and <mark class="context">green</mark> marks the objects to keep. An LLM judge decides from the caption which objects are still there.</p>
-
     <div class="tradeoff">
       <div>
         <h3 class="part">Better steering with fewer concepts</h3>
         <p>Each point switches off the concepts that carry a fixed share of the evidence for the object. Higher means the object disappears more often. Further right means more of the other objects stay.</p>
         <p>At every share from 10 to 100 %, CoSAE removes the object more often, keeps more of the rest, and switches off fewer concepts.</p>
+        <p class="caption">Averages over 80 object classes, in four runs with different images.</p>
       </div>
       <div class="plot" id="chart-tradeoff"></div>
     </div>
@@ -88,6 +81,11 @@
       <summary>All points as a table</summary>
       <div class="scroll"><table id="tradeoff-table"></table></div>
     </details>
+
+    <h3 class="part">Remove one object, keep the rest</h3>
+    <div class="switch" id="steering-tabs" role="group" aria-label="Choose an example"></div>
+    <div class="steering" id="steering-example"></div>
+    <p class="note">Four selected examples. We switch off the concepts that carry 80 % of the evidence for the object. <mark class="target">Red</mark> marks the object to remove and <mark class="context">green</mark> marks the objects to keep. An LLM judge decides from the caption which objects are still there.</p>
   </div>
 </section>
 
@@ -112,28 +110,81 @@
 </section>
 
 <section class="wrap" aria-labelledby="results-title">
-  <h2 id="results-title">What changes</h2>
+  <h2 id="results-title">How consistent are the concepts?</h2>
+  <p class="intro">We test this with four metrics. Each one asks a different question.</p>
+  <!-- The drawings are sketches of what each metric compares. One unit is one image patch. -->
+  <svg width="0" height="0" class="visually-hidden" aria-hidden="true">
+    <pattern id="patches" width="1" height="1" patternUnits="userSpaceOnUse"><rect width="1" height="1" fill="#dfe6ed"/><path d="M0 0H1M0 0V1" stroke="#f3f6f9" stroke-width="0.16"/></pattern>
+  </svg>
+  <div class="metrics">
+    <div>
+      <svg viewBox="0 0 20 8" aria-hidden="true">
+        <rect width="8" height="8" fill="url(#patches)"/>
+        <path d="M1 2h1v-1h3v2h1v4h-4v-2h-1z" fill="#2f6fb8" fill-opacity="0.35"/>
+        <path d="M2.5 2.5L4.5 5.5M10 2.6h1.6" stroke="#23985a" stroke-width="0.3"/>
+        <path d="M2.5 2.5L6.5 1.5M10 5.4h1.6" stroke="#d6403a" stroke-width="0.3"/>
+        <g fill="#fff" stroke-width="0.3"><rect x="2" y="2" width="1" height="1" stroke="#b07f00"/><rect x="4" y="5" width="1" height="1" stroke="#23985a"/><rect x="6" y="1" width="1" height="1" stroke="#d6403a"/></g>
+        <text x="12.2" y="3">Same</text><text x="12.2" y="5.8">Rest</text>
+      </svg>
+      <h3>Representation consistency</h3>
+      <p class="question">Do patches of one object get similar codes?</p>
+      <p>We compare patch codes with cosine similarity. <em>Same</em>, for patches with one label, should be high. <em>Rest</em>, against all other patches, should be low.</p>
+    </div>
+    <div>
+      <svg viewBox="0 0 20 8" aria-hidden="true">
+        <rect width="8" height="8" fill="url(#patches)"/>
+        <path d="M2 1h3v1h1v2h1v3h-4v-2h-1z" fill="#2f6fb8" fill-opacity="0.55"/>
+        <path d="M1 2h1v-1h3v2h1v4h-4v-2h-1z" fill="none" stroke="#0f2a40" stroke-width="0.3"/>
+        <rect x="10" y="2" width="1.2" height="1.2" fill="none" stroke="#0f2a40" stroke-width="0.3"/><rect x="9.9" y="4.7" width="1.4" height="1.4" fill="#2f6fb8" fill-opacity="0.55"/>
+        <text x="12.2" y="3">Label</text><text x="12.2" y="5.8">Concept</text>
+      </svg>
+      <h3>Locality</h3>
+      <p class="question">Does one concept cover one region?</p>
+      <p>We measure the overlap (IoU) of a labeled region with its best concept in each image. <em>Locality consistency</em>, in the table, keeps one concept for all images.</p>
+    </div>
+    <div>
+      <svg viewBox="0 0 20 8" aria-hidden="true">
+        <g fill="url(#patches)"><rect x="0" y="1" width="5" height="6"/><rect x="7" y="1" width="5" height="6"/><rect x="14" y="1" width="5" height="6"/></g>
+        <path d="M1 2h2v1h1v2h-2v-1h-1zM9 4h2v1h1v2h-2v-1h-1zM15 3h2v1h1v2h-2v-1h-1z" fill="#2f6fb8" fill-opacity="0.75"/>
+        <text x="6" y="4.5" text-anchor="middle">≈</text><text x="13" y="4.5" text-anchor="middle">≈</text>
+      </svg>
+      <h3>Concept consistency, C²</h3>
+      <p class="question">Does a concept mean the same thing in different images?</p>
+      <p>We take the images where a concept is most active. A separate vision model judges how similar the active areas are.</p>
+    </div>
+    <div>
+      <svg viewBox="0 0 20 8" aria-hidden="true">
+        <path d="M2.2 2.2L9 5.4M2.2 3.8L9 2.2M2.2 5.4L9 7M2.2 7L9 3.8" stroke="#8b98a5" stroke-width="0.2"/>
+        <g><rect x="1" y="1.6" width="1.2" height="1.2" fill="#23985a"/><rect x="1" y="3.2" width="1.2" height="1.2" fill="#6b4e9b"/><rect x="1" y="4.8" width="1.2" height="1.2" fill="#f2b400"/><rect x="1" y="6.4" width="1.2" height="1.2" fill="#d6403a"/></g>
+        <g><rect x="9" y="1.6" width="1.2" height="1.2" fill="#7a5da8"/><rect x="9" y="3.2" width="1.2" height="1.2" fill="#dd5a4c"/><rect x="9" y="4.8" width="1.2" height="1.2" fill="#35a96b"/><rect x="9" y="6.4" width="1.2" height="1.2" fill="#e5ac12"/></g>
+        <text x="1.6" y="1" text-anchor="middle">Seed 1</text><text x="9.6" y="1" text-anchor="middle">Seed 2</text>
+      </svg>
+      <h3>Decoder stability</h3>
+      <p class="question">Are the concepts robust to the random seed?</p>
+      <p>We train with two random seeds, pair up the concepts, and measure how similar they are. A score of 1 means identical.</p>
+    </div>
+  </div>
   <p class="intro">We compare CoSAE with the same SAE without our loss (Vanilla MSAE) and with MonoLoss MSAE, where a loss rewards concepts with one clear meaning. Numbers are means over four training seeds.</p>
   <ul class="legend" id="legend"></ul>
   <div class="charts">
     <figure>
       <figcaption>
         <h3>Codes agree inside a region and differ outside</h3>
-        <p>Cosine similarity of patch codes, × 100. The right end is for patches with the same label. The left end compares that label with the rest of the image. Longer bars are better.</p>
+        <p><strong>Representation consistency</strong>, × 100. The right end of a bar is Same and the left end is Rest. Longer bars are better.</p>
       </figcaption>
       <div id="chart-consistency"></div>
     </figure>
     <figure>
       <figcaption>
         <h3>Single concepts fit regions better</h3>
-        <p>Locality, × 100. It measures how well the best single concept matches a labeled region. Higher is better.</p>
+        <p><strong>Locality</strong>, × 100. Higher is better.</p>
       </figcaption>
       <div id="chart-locality"></div>
     </figure>
     <figure>
       <figcaption>
         <h3>A concept means the same thing in different images</h3>
-        <p>Concept consistency, C². We take the images where a concept is most active and ask a separate vision model how similar the active regions are. Higher is better.</p>
+        <p><strong>Concept consistency, C²</strong>. Higher is better.</p>
       </figcaption>
       <div id="chart-c2"></div>
     </figure>
@@ -144,9 +195,8 @@
     </figure>
     <figure class="stability">
       <figcaption>
-        <h3>A new training run finds similar concepts</h3>
-        <p>Concepts are easier to trust when they do not depend on the random seed. We train each model with four seeds, pair up the concepts of every two runs, and compare them. This is decoder stability. A score of 1 means both runs learned the same concepts.</p>
-        <p>CoSAE scores highest. The gain is modest, and nothing in our loss compares different runs.</p>
+        <h3>More robust to the random seed</h3>
+        <p>Training again with another random seed should give the same concepts. <strong>Decoder stability</strong> measures this seed robustness, and CoSAE has the highest score. The gain is modest, and nothing in our loss compares different seeds.</p>
       </figcaption>
       <div id="chart-stability"></div>
     </figure>

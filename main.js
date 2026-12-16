@@ -58,17 +58,18 @@ function choice(box, contents, onPick) {
 
 /**
  * Play an animation that is described by a function of time. It runs only while the middle of the
- * screen shows `box`, and gets a button to pause, continue or replay it. With "reduced motion"
+ * screen shows `watch`, and gets a button to pause, continue or replay it. With "reduced motion"
  * switched on in the system, it starts as the finished picture and plays only on request.
- * @param {HTMLElement} box Element to watch. The button is placed right after it.
+ * @param {HTMLElement} box The animated element. The button is placed right after it.
  * @param {Object} options
+ * @param {HTMLElement} [options.watch] Element that has to be on screen. Default is `box`.
  * @param {() => number} options.length Duration in seconds.
  * @param {number} [options.rest] Time of the finished picture. Default is the end.
  * @param {boolean} [options.loop] Start again after the end.
  * @param {(t: number) => void} options.draw Shows the state at `t` seconds.
  * @returns {{restart: () => void}} `restart` plays from the beginning.
  */
-function film(box, { length, rest, loop = false, draw }) {
+function film(box, { watch = box, length, rest, loop = false, draw }) {
   const ICONS = { pause: "M5 3h3v10H5zM9 3h3v10H9z", play: "M5 3l8 5-8 5z", replay: "M8 3V0L4 4l4 4V5a4 4 0 1 1-4 4H2a6 6 0 1 0 6-6z" };
   const button = el("button", { type: "button", className: "player" });
   box.after(button);
@@ -119,7 +120,7 @@ function film(box, { length, rest, loop = false, draw }) {
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
     if (visible) run();
-  }, { rootMargin: "-30% 0px -30% 0px" }).observe(box);
+  }, { rootMargin: "-30% 0px -30% 0px" }).observe(watch);
   restart();
   return { restart };
 }
@@ -220,9 +221,12 @@ const ramp = (t, start, duration) => {
     decision: 8.5, related: 9.2, "arrow-loss": 10.2, axis: 10.5, sij: 10.8, sik: 10.8, sem: 10.5,
     "sij-arrow": 11.4, links: 13.2, "sik-arrow": 13.6,
   };
-  const END = 22; // everything fades out in the last 0.6 seconds, then the loop starts again
+  const END = 25; // everything fades out in the last 0.6 seconds, then the loop starts again
   const REST = END - 0.7;
-  /** Which of the three texts below the figure is being shown: [start, end] in seconds. */
+  /**
+   * The three texts below the figure appear one after another and then stay. Each has a dark line
+   * while the figure shows what it says: [start, end] in seconds.
+   */
   const TEXT_TIMES = [[5.8, 10.2], [10.2, 15.6], [15.8, 18.2]];
 
   const shown = Object.entries(SHOW).map(([name, start]) => ({ node: part(name), start }));
@@ -252,13 +256,17 @@ const ramp = (t, start, duration) => {
     }
     const [from, to] = TEXT_TIMES[2];
     set(part("free"), "opacity", (ramp(t, from, 0.4) * (1 - ramp(t, to - 0.2, 0.4))).toFixed(2));
-    TEXT_TIMES.forEach(([a, b], i) => texts[i].classList.toggle("now", t >= a && t < b));
+    TEXT_TIMES.forEach(([a, b], i) => {
+      texts[i].style.opacity = ramp(t, a, 0.5) * stay;
+      texts[i].classList.toggle("now", t >= a && t < b);
+    });
     if (camera(t) !== cameraAt) {
       cameraAt = camera(t);
       box.scrollLeft = cameraAt * (box.scrollWidth - box.clientWidth);
     }
   };
-  film(box, { length: () => END, rest: REST, loop: true, draw });
+  // The whole section is watched, since on a phone the texts are further down than the figure.
+  film(box, { watch: box.closest("section"), length: () => END, rest: REST, loop: true, draw });
 }
 
 /* ---------------------------------------------------------------- mask explorer */
@@ -351,7 +359,7 @@ function fillTable(table, head, rows) {
     ...locality.map((d) => group(d.dataset, 82, (m) => ({ from: 0, to: d.locality[m] }))),
   );
   byId("chart-stability").append(
-    group("Mean over six pairs of runs", 1, (m) => ({ from: 0, to: single.stability[m] }), 2),
+    group("Mean over six pairs of seeds", 1, (m) => ({ from: 0, to: single.stability[m] }), 2),
   );
   byId("chart-c2").append(
     group("Judged by DINOv2", 0.34, (m) => ({ from: 0, to: single.c2_dinov2[m] }), 2),
@@ -365,8 +373,8 @@ function fillTable(table, head, rows) {
   const line = (title, values, digits) => [title, ...MODELS.map((m) => values[m].toFixed(digits))];
   fillTable(byId("results-table"), ["", ...MODELS.map((m) => NAMES[m])], [
     ...consistency.flatMap((d) => [
-      line(`Same label similarity, ${d.dataset} (higher is better)`, d.same, 2),
-      line(`Rest of image similarity, ${d.dataset} (lower is better)`, d.rest, 2),
+      line(`Same, ${d.dataset} (higher is better)`, d.same, 2),
+      line(`Rest, ${d.dataset} (lower is better)`, d.rest, 2),
     ]),
     ...locality.map((d) => line(`Locality, ${d.dataset}`, d.locality, 2)),
     ...locality.map((d) => line(`Locality consistency, ${d.dataset}`, d.consistency, 2)),
@@ -458,21 +466,6 @@ function fillTable(table, head, rows) {
   const models = ["plain", "spatial"];
   const box = byId("chart-tradeoff");
   const tooltip = el("div", { className: "tooltip", hidden: true });
-
-  // The three large numbers, at the budget of the examples.
-  const at = budgets.indexOf(80);
-  const percent = (value) => `${Math.round(value)} %`;
-  const stats = [
-    ["Object removed", "suppression", percent, "higher is better"],
-    ["Other objects kept", "context", percent, "higher is better"],
-    ["Concepts switched off", "zeroed", String, "fewer is better"],
-  ];
-  byId("steering-stats").append(...stats.map(([title, name, format, hint]) => el(
-    "div", {},
-    el("h3", { textContent: title }), el("span", { className: "hint", textContent: hint }),
-    el("p", { className: "ours" }, el("b", { textContent: format(curves.spatial[name][at]) }), key("spatial"), NAMES.spatial),
-    el("p", {}, el("b", { textContent: format(curves.plain[name][at]) }), key("plain"), NAMES.plain),
-  )));
 
   /** Create an SVG element with attributes. */
   const svg = (tag, attributes, text = "") => {
