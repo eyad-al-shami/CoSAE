@@ -58,14 +58,14 @@ a.button:hover, button.button:hover { background: var(--spatial); }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* ---- hero ---- */
-.hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: calc(4 * var(--patch)); padding-block: calc(3 * var(--patch)) calc(4 * var(--patch)); }
+.hero { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: center; gap: calc(4 * var(--patch)); padding-block: calc(3 * var(--patch)) calc(4 * var(--patch)); }
 .logos { display: flex; flex-wrap: wrap; align-items: center; gap: var(--patch) calc(2.5 * var(--patch)); margin-bottom: calc(2.5 * var(--patch)); }
 .logos img { height: 56px; width: auto; }
-h1 { font-weight: 900; font-size: clamp(72px, 10.4vw, 148px); line-height: 0.9; letter-spacing: -0.045em; margin-left: -0.04em; }
-.subtitle { margin-top: calc(1.5 * var(--patch)); font: 700 clamp(22px, 2.3vw, 30px)/1.22 var(--display); text-wrap: balance; }
-.lead { margin-top: calc(1.5 * var(--patch)); font-size: 20px; max-width: 46ch; }
-.authors { margin-top: calc(2 * var(--patch)); display: flex; flex-wrap: wrap; gap: 2px 18px; font-weight: 700; }
-.affiliations { margin-top: 8px; font-size: 15px; color: var(--muted); }
+h1 { font-weight: 900; font-size: clamp(60px, 7.8vw, 112px); line-height: 0.9; letter-spacing: -0.045em; margin-left: -0.04em; }
+.subtitle { margin-top: calc(1.5 * var(--patch)); font: 700 clamp(22px, 2.9vw, 40px)/1.2 var(--display); text-wrap: balance; }
+.lead { margin-top: calc(1.5 * var(--patch)); font-size: clamp(20px, 1.6vw, 22px); max-width: 62ch; }
+.authors { margin-top: calc(2 * var(--patch)); display: flex; flex-wrap: wrap; gap: 2px 22px; font-size: clamp(18px, 1.6vw, 22px); font-weight: 700; }
+.affiliations { margin-top: 8px; font-size: clamp(15px, 1.2vw, 17px); color: var(--muted); }
 sup { font-size: 0.66em; line-height: 0; }
 .links { margin-top: calc(2 * var(--patch)); display: flex; flex-wrap: wrap; gap: 8px; }
 .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
@@ -188,6 +188,7 @@ footer { padding-block: calc(2 * var(--patch)) calc(3 * var(--patch)); border-to
 
 /* ---- smaller screens ---- */
 @media (max-width: 1000px) {
+  .hero-figure { max-width: 520px; }
   .hero, .charts, .tradeoff, .stability { grid-template-columns: minmax(0, 1fr); gap: calc(2.5 * var(--patch)); }
   .panels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .steering { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
